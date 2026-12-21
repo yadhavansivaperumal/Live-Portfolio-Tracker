@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kotak Neo Connection</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: #101116;
+    color: white;
+}
+
+.card {
+    width: 100%;
+    max-width: 540px;
+    padding: 35px;
+    background: #191922;
+    border: 1px solid #343044;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px #0007;
+}
+
+.logo {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 25px;
+    background: linear-gradient(135deg,#a48aff,#7956df);
+    font-size: 35px;
+    font-weight: bold;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa5b8;
+    line-height: 1.6;
+    margin-bottom: 35px;
+}
+
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+.step-title {
+    text-align: center;
+    color: #a48aff;
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+label {
+    display: block;
+    margin-bottom: 12px;
+}
+
+input {
+    width: 100%;
+    padding: 17px;
+    margin-bottom: 22px;
+    background: #101019;
+    border: 1px solid #403951;
+    border-radius: 10px;
+    color: white;
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 8px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #a48aff;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#a48aff,#7956df);
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.back-button {
+    margin-top: 12px;
+    background: #302b3c;
+}
+
+.message {
+    display: none;
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.message.show {
+    display: block;
+}
+
+.message.error {
+    background: #49242d;
+    color: #ffabb7;
+}
+
+.message.success {
+    background: #173c30;
+    color: #79e5b5;
+}
+
+.secure-note {
+    margin-top: 28px;
+    text-align: center;
+    color: #898495;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.back-link {
+    display: block;
+    margin-top: 25px;
+    text-align: center;
+    text-decoration: none;
+    color: #b9a8ff;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="logo">K</div>
+
+    <h1>Kotak Neo Connection</h1>
+
+    <p class="subtitle">
+        Connect your Kotak Neo account to BudgetPlanner Pro.
+    </p>
+
+    <div class="step active" id="totpStep">
+
+        <p class="step-title">STEP 1 OF 2 — TOTP VERIFICATION</p>
+
+        <form id="totpForm">
+
+            <label for="totp">Enter 6-digit TOTP</label>
+
+            <input
+                type="password"
+                id="totp"
+                maxlength="6"
+                minlength="6"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                autocomplete="one-time-code"
+                placeholder="••••••"
+                required
+            >
+
+            <button type="submit" id="totpButton">
+                Verify TOTP
+            </button>
+
+        </form>
+    </div>
+
+    <div class="step" id="mpinStep">
+
+        <p class="step-title">STEP 2 OF 2 — MPIN VERIFICATION</p>
+
+        <form id="mpinForm">
+
+            <label for="mpin">Enter 6-digit MPIN</label>
+
+            <input
+                type="password"
+                id="mpin"
+                maxlength="6"
+                minlength="6"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                autocomplete="current-password"
+                placeholder="••••••"
+                required
+            >
+
+            <button type="submit" id="mpinButton">
+                Connect Kotak
+            </button>
+
+        </form>
+
+        <button class="back-button" id="backButton" type="button">
+            Back
+        </button>
+
+    </div>
+
+    <div class="message" id="message" role="alert"></div>
+
+    <p class="secure-note">
+        Your credentials are processed by your local server.
+        Never share your TOTP, MPIN or API token with anyone.
+    </p>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+function displayMessage(message, type = "error") {
+    const box = $("message");
+
+    let readable;
+
+    if (typeof message === "string") {
+        readable = message;
+    } else {
+        try {
+            readable = JSON.stringify(message);
+        } catch {
+            readable = "An unknown error occurred.";
+        }
+    }
+
+    box.textContent = readable || "An unknown error occurred.";
+    box.className = "message show " + type;
+}
+
+function clearMessage() {
+    $("message").textContent = "";
+    $("message").className = "message";
+}
+
+async function sendRequest(url, payload) {
+    let response;
+
+    try {
+        response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+    } catch {
+        throw new Error(
+            "Cannot reach the local server. Check whether npm start is running."
+        );
+    }
+
+    const raw = await response.text();
+
+    let result;
+
+    try {
+        result = JSON.parse(raw);
+    } catch {
+        throw new Error(
+            "Server returned an invalid response. Check the VS Code Terminal."
+        );
+    }
+
+    if (!response.ok || result.success !== true) {
+        const message = result.message || result.error ||
+            "Kotak authentication failed.";
+
+        throw new Error(
+            typeof message === "string"
+                ? message
+                : JSON.stringify(message)
+        );
+    }
+
+    return result;
+}
+
+// =====================================
+// TOTP
+// =====================================
+
+$("totpForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage();
+
+    const totp = $("totp").value.trim();
+
+    if (!/^\d{6}$/.test(totp)) {
+        displayMessage("Enter a valid 6-digit TOTP.");
+        return;
+    }
+
+    $("totpButton").disabled = true;
+    $("totpButton").textContent = "Verifying...";
+
+    try {
+        const result = await sendRequest(
+            "/api/kotak/login/totp",
+            { totp }
+        );
+
+        $("totp").value = "";
+
+        $("totpStep").classList.remove("active");
+        $("mpinStep").classList.add("active");
+
+        displayMessage(result.message, "success");
+        $("mpin").focus();
+
+    } catch (error) {
+        displayMessage(error.message, "error");
+        $("totp").value = "";
+
+    } finally {
+        $("totpButton").disabled = false;
+        $("totpButton").textContent = "Verify TOTP";
+    }
+});
+
+// =====================================
+// MPIN
+// =====================================
+
+$("mpinForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage();
+
+    const mpin = $("mpin").value.trim();
+
+    if (!/^\d{6}$/.test(mpin)) {
+        displayMessage("Enter a valid 6-digit MPIN.");
+        return;
+    }
+
+    $("mpinButton").disabled = true;
+    $("mpinButton").textContent = "Connecting...";
+
+    try {
+        const result = await sendRequest(
+            "/api/kotak/login/validate",
+            { mpin }
+        );
+
+        $("mpin").value = "";
+
+        displayMessage(
+            "Kotak connected successfully. Opening dashboard...",
+            "success"
+        );
+
+        setTimeout(() => {
+            window.location.href = "/";
+        }, 1200);
+
+    } catch (error) {
+        displayMessage(error.message, "error");
+        $("mpin").value = "";
+
+    } finally {
+        $("mpinButton").disabled = false;
+        $("mpinButton").textContent = "Connect Kotak";
+    }
+});
+
+// =====================================
+// BACK BUTTON
+// =====================================
+
+$("backButton").addEventListener("click", () => {
+    $("mpinStep").classList.remove("active");
+    $("totpStep").classList.add("active");
+
+    $("mpin").value = "";
+    clearMessage();
+});
+</script>
+
+</body>
+</html>

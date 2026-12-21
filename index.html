@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetPlanner Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand"><span>◈</span> BudgetPlanner</div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="side-link active" data-page="overview"><span>⌂</span><b>Overview</b></button>
+    <button class="side-link" data-page="market"><span>↗</span><b>Indian Market</b></button>
+    <button class="side-link" data-page="crypto"><span>₿</span><b>Crypto Market</b></button>
+    <button class="side-link" data-page="watchlist"><span>☆</span><b>Watchlist</b></button>
+    <button class="side-link" data-page="portfolio"><span>▤</span><b>Portfolio</b></button>
+    <div class="side-label">PERSONAL FINANCE</div>
+    <button class="side-link" data-page="finance"><span>₹</span><b>Transactions</b></button>
+    <button class="side-link" data-page="analytics"><span>▥</span><b>Analytics</b></button>
+    <div class="side-label">ACCOUNT</div>
+    <button class="side-link" data-page="settings"><span>⚙</span><b>Settings</b></button>
+    <div class="sidebar-bottom">
+      <div class="profile-mini"><div class="avatar">B</div><div><strong>My Account</strong><small>Personal dashboard</small></div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand">◈ BudgetPlanner</div>
+      <nav class="top-nav">
+        <button class="top-link active" data-page="overview">Overview</button>
+        <button class="top-link" data-page="finance">Transactions</button>
+        <button class="top-link" data-page="finance">All Expense</button>
+        <button class="top-link" data-page="finance">Payments</button>
+        <button class="top-link" data-page="analytics">Analytics</button>
+      </nav>
+      <div class="top-actions">
+        <span class="server-indicator" id="serverStatus">● Checking...</span>
+        <button class="icon-btn" title="Notifications">♧</button>
+        <div class="avatar">B</div>
+      </div>
+    </header>
+
+    <div class="page-heading">
+      <div><h1 id="pageTitle">Overview</h1><p>Your money and market, in one place.</p></div>
+      <div class="date-chip" id="todayLabel">Today</div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="page active" id="overview">
+      <div class="welcome-card">
+        <div><span class="eyebrow">YOUR FINANCIAL SPACE</span><h2>Welcome back 👋</h2><p>Track your money, investments and market movements.</p></div>
+        <div class="welcome-actions"><span class="live-pill"><i></i> LIVE DASHBOARD</span><button class="primary-btn" data-open-transaction>+ Add Transaction</button></div>
+      </div>
+
+      <div class="overview-layout">
+        <div class="overview-main">
+          <div class="stat-grid">
+            <article class="stat-card blue-card"><div class="stat-top"><span>Balance</span><span class="stat-icon">◈</span></div><h2 id="balance">₹0.00</h2><div class="stat-foot"><span class="positive">●</span> Available balance</div><div class="sparkline"><canvas id="balanceSpark"></canvas></div></article>
+            <article class="stat-card green-card"><div class="stat-top"><span>Income</span><span class="stat-icon">↗</span></div><h2 id="income">₹0.00</h2><div class="stat-foot">Total money received</div><div class="sparkline"><canvas id="incomeSpark"></canvas></div></article>
+            <article class="stat-card red-card"><div class="stat-top"><span>Expense</span><span class="stat-icon">↘</span></div><h2 id="expense">₹0.00</h2><div class="stat-foot">Total money spent</div><div class="sparkline"><canvas id="expenseSpark"></canvas></div></article>
+            <article class="stat-card purple-card"><div class="stat-top"><span>Savings</span><span class="stat-icon">◇</span></div><h2 id="savings">₹0.00</h2><div class="stat-foot">Income minus expenses</div><div class="sparkline"><canvas id="savingsSpark"></canvas></div></article>
+          </div>
+
+          <div class="panel performance-panel">
+            <div class="panel-heading"><div><h3>Monthly Performance</h3><p>Income and expenses over the last 30 days</p></div><span class="small-pill">30 DAYS</span></div>
+            <div class="performance-summary"><div><small>Monthly Income</small><strong class="green-text" id="monthIncome">₹0.00</strong></div><div><small>Monthly Expense</small><strong class="red-text" id="monthExpense">₹0.00</strong></div></div>
+            <div class="large-chart"><canvas id="incomeChart"></canvas></div>
+          </div>
+
+          <div class="panel history-panel">
+            <div class="panel-heading"><div><h3>Transaction History</h3><p>Your latest financial activity</p></div><button class="text-btn" data-page="finance">View all →</button></div>
+            <div class="table-scroll"><table><thead><tr><th>NAME</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th>AMOUNT</th></tr></thead><tbody id="recentActivity"><tr><td colspan="5" class="empty">No transactions yet.</td></tr></tbody></table></div>
+          </div>
+        </div>
+
+        <aside class="overview-side">
+          <div class="panel expense-panel"><div class="panel-heading"><div><h3>All Expense</h3><p>Spending by category</p></div><span class="small-pill">TOTAL</span></div><div class="donut-wrap"><canvas id="expenseChart"></canvas><div class="donut-center"><strong id="expenseDonutTotal">₹0</strong><small>Total expense</small></div></div><div id="expenseLegend" class="expense-legend"><p class="empty">No expenses yet.</p></div></div>
+          <div class="panel upcoming-panel"><div class="panel-heading"><div><h3>Upcoming Payments</h3><p>Payments to remember</p></div><span class="panel-icon">◷</span></div><div id="upcomingPayments" class="simple-list"><p class="empty">No upcoming payments.</p></div><button class="outline-btn" data-page="finance">Manage transactions</button></div>
+          <div class="panel goals-panel"><div class="panel-heading"><div><h3>Saving Goals</h3><p>Keep moving forward</p></div><span class="panel-icon">✧</span></div><div id="goalPreview"><p class="empty">No saving goals added yet.</p></div></div>
+          <div class="panel watch-preview"><div class="panel-heading"><div><h3>Market Watchlist</h3><p>Your saved symbols</p></div><button class="text-btn" data-page="watchlist">View →</button></div><div id="overviewWatchlist"><p class="empty">Your watchlist is empty.</p></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- INDIAN MARKET -->
+    <section class="page" id="market">
+      <div class="section-title"><div><h2>Indian Stock Market</h2><p>Market indices and stock movements</p></div><span id="marketUpdate" class="small-pill">Waiting for market data</span></div>
+      <div class="market-grid">
+        <article class="market-card"><span>NIFTY 50</span><h2 id="niftyPrice">--</h2><p id="niftyChange">Waiting for data</p></article>
+        <article class="market-card"><span>BANK NIFTY</span><h2 id="bankNiftyPrice">--</h2><p id="bankNiftyChange">Waiting for data</p></article>
+        <article class="market-card"><span>SENSEX</span><h2 id="sensexPrice">--</h2><p id="sensexChange">Waiting for data</p></article>
+      </div>
+      <div class="panel market-table-panel"><div class="panel-heading"><div><h3>NSE Stock Prices</h3><p>Latest available quotes from your market connection</p></div></div><div class="table-scroll"><table><thead><tr><th>STOCK</th><th>PRICE</th><th>CHANGE</th><th>VOLUME</th></tr></thead><tbody id="nseStockTable"><tr><td colspan="4" class="empty">Waiting for market API connection...</td></tr></tbody></table></div></div>
+      <div class="market-movers"><div class="panel"><div class="panel-heading"><h3>🟢 Top 15 Gainers</h3></div><div id="topGainers" class="movers-list"><p class="empty">Market data not connected.</p></div></div><div class="panel"><div class="panel-heading"><h3>🔴 Top 15 Losers</h3></div><div id="topLosers" class="movers-list"><p class="empty">Market data not connected.</p></div></div></div>
+    </section>
+
+    <!-- CRYPTO -->
+    <section class="page" id="crypto"><div class="section-title"><div><h2>Crypto Market</h2><p>Cryptocurrency tracking</p></div></div><div class="panel"><div class="table-scroll"><table><thead><tr><th>COIN</th><th>PRICE</th><th>24H CHANGE</th><th>MARKET CAP</th></tr></thead><tbody id="cryptoTable"><tr><td colspan="4" class="empty">Crypto API not connected yet.</td></tr></tbody></table></div></div></section>
+
+    <!-- WATCHLIST -->
+    <section class="page" id="watchlist"><div class="section-title"><div><h2>My Watchlist</h2><p>Track symbols you care about</p></div><button class="primary-btn" id="addWatchBtn">+ Add Symbol</button></div><div class="panel"><div id="savedWatchlist" class="watch-grid"><p class="empty">No watchlist items yet.</p></div></div></section>
+
+    <!-- PORTFOLIO -->
+    <section class="page" id="portfolio"><div class="section-title"><div><h2>My Portfolio</h2><p>Your personal investment holdings</p></div><button class="primary-btn" id="addHoldingBtn">+ Add Holding</button></div><div class="stat-grid portfolio-stats"><article class="stat-card blue-card"><span>Total Investment</span><h2 id="portfolioInvestment">₹0.00</h2></article><article class="stat-card green-card"><span>Current Value</span><h2 id="portfolioCurrentValue">₹0.00</h2></article><article class="stat-card purple-card"><span>Profit / Loss</span><h2 id="portfolioPL">₹0.00</h2></article><article class="stat-card red-card"><span>Holdings</span><h2 id="holdingCount">0</h2></article></div><div class="panel"><div class="panel-heading"><h3>My Holdings</h3></div><div class="table-scroll"><table><thead><tr><th>ASSET</th><th>INVESTMENT</th><th>CURRENT VALUE</th><th>PROFIT / LOSS</th></tr></thead><tbody id="portfolioTable"><tr><td colspan="4" class="empty">No holdings added yet.</td></tr></tbody></table></div></div></section>
+
+    <!-- FINANCE -->
+    <section class="page" id="finance"><div class="section-title"><div><h2>Transactions</h2><p>Manage your income and expenses</p></div><button class="primary-btn" data-open-transaction>+ Add Transaction</button></div><div class="stat-grid"><article class="stat-card green-card"><span>Total Income</span><h2 id="financeIncome">₹0.00</h2></article><article class="stat-card red-card"><span>Total Expenses</span><h2 id="financeExpense">₹0.00</h2></article><article class="stat-card blue-card"><span>Remaining Balance</span><h2 id="financeBalance">₹0.00</h2></article><article class="stat-card purple-card"><span>Monthly Expenses</span><h2 id="monthlyExpenses">₹0.00</h2></article></div><div class="panel"><div class="panel-heading"><h3>All Transactions</h3></div><div class="table-scroll"><table><thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th>AMOUNT</th><th>ACTION</th></tr></thead><tbody id="transactionList"><tr><td colspan="6" class="empty">No transactions yet.</td></tr></tbody></table></div></div></section>
+
+    <!-- ANALYTICS -->
+    <section class="page" id="analytics"><div class="section-title"><div><h2>Financial Analytics</h2><p>Understand your financial performance</p></div></div><div class="stat-grid"><article class="stat-card green-card"><span>Total Income</span><h2 id="analyticsIncome">₹0.00</h2></article><article class="stat-card red-card"><span>Total Expense</span><h2 id="analyticsExpense">₹0.00</h2></article><article class="stat-card purple-card"><span>Total Savings</span><h2 id="analyticsSavings">₹0.00</h2></article><article class="stat-card blue-card"><span>Transactions</span><h2 id="analyticsCount">0</h2></article></div><div class="panel"><div class="panel-heading"><h3>Monthly Financial Performance</h3></div><div class="large-chart"><canvas id="analyticsChart"></canvas></div></div></section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="settings"><div class="section-title"><div><h2>Settings & Connections</h2><p>Application and API status</p></div></div><div class="panel settings-panel"><h3>API Connections</h3><div class="setting-row"><span>Application Server</span><strong id="appStatus">Checking...</strong></div><div class="setting-row"><span>Kotak Neo</span><strong id="kotakStatus">Not connected</strong></div><div class="setting-row"><span>Crypto API</span><strong id="cryptoStatus">Not connected</strong></div><a href="/kotak-login" class="primary-btn connect-btn">Connect Kotak Neo</a></div></section>
+  </main>
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal-backdrop" id="transactionModal">
+  <form class="modal" id="recordForm">
+    <div class="modal-heading"><div><h2>Add Transaction</h2><p>Record your income or expense</p></div><button type="button" class="modal-close" data-close-modal>×</button></div>
+    <label>Description<input id="description" type="text" placeholder="e.g. Monthly salary" required maxlength="80"></label>
+    <div class="form-row"><label>Amount (₹)<input id="amount" type="number" min="0.01" step="0.01" placeholder="25000" required></label><label>Type<select id="type" required><option value="income">Income</option><option value="expense">Expense</option></select></label></div>
+    <div class="form-row"><label>Category<select id="category"><option>Salary</option><option>Business</option><option>Rent</option><option>Food</option><option>Groceries</option><option>Shopping</option><option>Travel</option><option>Bills</option><option>Investment</option><option>Other</option></select></label><label>Date<input id="date" type="date" required></label></div>
+    <div class="modal-actions"><button type="button" class="outline-btn" data-close-modal>Cancel</button><button type="submit" class="primary-btn">Save Transaction</button></div>
+  </form>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
